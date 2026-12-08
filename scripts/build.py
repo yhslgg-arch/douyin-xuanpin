@@ -80,6 +80,17 @@ def main():
     else:
         data = load(wb) or load(pathlib.Path(__file__).resolve().parent.parent / 'data' / 'workbench.json')
         if not data: sys.exit('没有 data/raw，也没有 data/workbench.json。先跑 python3 scripts/pull.py')
+    # 「设置」里加类目的下拉框：有榜单目录缓存就现算，没有就用仓库里存的那份
+    try:
+        import cats
+        if (RAW / 'catalog.json').exists():
+            data['options'] = {k: [[b[3], b[4]] for b in v] for k, v in cats.options().items()}
+    except Exception:
+        pass
+    if 'options' not in data:
+        for f in (ROOT / 'data' / 'catalog_options.json', pathlib.Path(__file__).resolve().parent.parent / 'data' / 'catalog_options.json'):
+            if f.exists():
+                data['options'] = json.loads(f.read_text()); break
     tpl = (pathlib.Path(__file__).resolve().parent / 'template.html').read_text()
     html = tpl.replace('/*__DATA__*/null', json.dumps(data, ensure_ascii=False).replace('</', '<\\/')).replace('__REF__', REF)
     (ROOT / 'index.html').write_text(html)
@@ -87,9 +98,9 @@ def main():
     if sk.exists():   # 仓库里构建时，顺手把网页、脚本、示例数据同步进 Skill
         (sk / 'assets' / '抖音选品台.html').write_text(html)
         (sk / 'data').mkdir(exist_ok=True)
-        for f in ('glasser_api.py', 'pull.py', 'compare.py', 'build.py', 'template.html'):
+        for f in ('glasser_api.py', 'pull.py', 'compare.py', 'build.py', 'cats.py', 'template.html'):
             shutil.copy(ROOT / 'scripts' / f, sk / 'scripts' / f)
-        for f in ('workbench.json', 'picks.json'):
+        for f in ('workbench.json', 'picks.json', 'catalog_options.json'):
             if (ROOT / 'data' / f).exists(): shutil.copy(ROOT / 'data' / f, sk / 'data' / f)
     for c, v in data['cats'].items():
         print(c, v['stats'])

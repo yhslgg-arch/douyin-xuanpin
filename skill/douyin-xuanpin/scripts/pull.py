@@ -29,9 +29,11 @@ CATS = {
     '食品饮料': ('1903', 4, 'base', '带货榜'),
     '服装配饰': ('1904', 6, 'flow_split', '高潜榜'),
 }
-extra = ROOT / 'data' / 'cats.json'          # 想加类目就写这个文件，格式同上
+extra = ROOT / 'data' / 'cats.json'          # 加 / 去类目用 scripts/cats.py，它会写这个文件；值为 null 表示去掉
 if extra.exists():
-    CATS.update({k: tuple(v) for k, v in json.loads(extra.read_text()).items()})
+    for k, v in json.loads(extra.read_text()).items():
+        if v is None: CATS.pop(k, None)
+        else: CATS[k] = tuple(v)
 
 PRICE = {'catalog': 0.001, 'rank': 0.002, 'videos': 0.002}
 spent = 0.0
@@ -68,7 +70,7 @@ def main():
     cats = args or list(CATS)
     bad = [c for c in cats if c not in CATS]
     if bad:
-        sys.exit(f'没有这个类目：{bad}。现有：{list(CATS)}；要加类目写 data/cats.json')
+        sys.exit(f'工作台里没有这个类目：{bad}。现有：{list(CATS)}。加类目：python3 scripts/cats.py add 类目名')
     if '--estimate' in sys.argv:
         n = sum(min(TOP, 80) for _ in cats)
         est = PRICE['catalog'] + len(cats) * 4 * PRICE['rank'] + n * PRICE['videos']

@@ -130,6 +130,17 @@ td a:hover{text-decoration-color:var(--red)}
 .x{font-weight:800;color:var(--good)}
 .empty{text-align:center;padding:40px;color:var(--mute)}
 
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hp{padding:20px 22px}
+.hp h2{display:flex;gap:8px;align-items:center;font-size:17px;margin:0 0 14px}
+.hp h2 svg{color:var(--red);width:20px;height:20px}
+.hstep{display:flex;gap:12px;margin-bottom:12px}
+.hn{width:24px;height:24px;border-radius:50%;background:var(--red-soft);color:var(--red);font-weight:800;font-size:12px;display:grid;place-items:center;flex:none;margin-top:1px}
+.hstep h3{font-size:14px;margin:0 0 2px}
+.hstep div{font-size:13px;color:var(--mute)}
+.hp code{background:var(--soft);border-radius:5px;padding:1px 5px;font-size:12px;color:var(--ink)}
+.hp pre{margin:6px 0 10px}
+.hp p.mute{margin:8px 0 0;line-height:1.7}
 footer{max-width:1240px;margin:0 auto;padding:0 24px 40px;color:var(--mute);font-size:12px;line-height:1.8}
 footer a{color:var(--mute)}
 
@@ -155,6 +166,7 @@ pre{background:#1d1919;color:#f3efea;border-radius:12px;padding:12px 14px;font-s
 
 @media (max-width:1020px){.stats{grid-template-columns:repeat(4,1fr)}.grid3{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr}.stack{display:none}.search{display:none}}
 @media (max-width:720px){
+  .grid2{grid-template-columns:1fr}
   .top .in{padding:10px 16px;flex-wrap:wrap;gap:10px}.logo span,.sep{display:none}
   .nav{order:3;width:100%;overflow-x:auto}.nav button{padding:6px 10px}
   main{padding:14px 16px 30px}footer{padding:0 16px 30px}
@@ -197,6 +209,11 @@ pre{background:#1d1919;color:#f3efea;border-radius:12px;padding:12px 14px;font-s
   <div class="fld">
     <label>这次刷新哪些类目</label>
     <div class="checks" id="setCats"></div>
+  </div>
+  <div class="fld">
+    <label for="addCat">再加一个类目（可选）</label>
+    <div class="row"><select id="addCat"></select></div>
+    <div class="note">电商类目来自星图「品牌种草」榜，有带货榜的用带货榜；内容类目按达人内容分（美食、母婴、生活家居…），用头部达人反查他们近 7 天的带货视频，头部达人不一定带货，挂车可能很少。</div>
   </div>
   <div class="fld">
     <label for="top">每个类目查前多少名达人</label>
@@ -244,10 +261,12 @@ const I = {
   flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
   coin:'<circle cx="12" cy="12" r="9"/><path d="M9 9.5c0-1.4 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2.2-3 1-3 2.3 1.3 2 3 2 3-.6 3-2"/><path d="M12 6v12"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  arrow:'<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>'
+  arrow:'<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/><path d="M8 7h7M8 11h7"/>',
+  term:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M13 15h4"/>'
 };
 const ic = (k, cls='i') => `<svg class="${cls}" viewBox="0 0 24 24">${I[k]}</svg>`;
-const VIEWS = {home:['总览','home'], products:['带货商品','products'], videos:['热门视频','videos'], authors:['达人榜','authors']};
+const VIEWS = {home:['总览','home'], products:['带货商品','products'], videos:['热门视频','videos'], authors:['达人榜','authors'], help:['使用说明','book']};
 const key = () => LS.get('xp_key') || '';
 
 function bestOf(c){ return c.products.find(p => p.pay > 0) || c.products[0]; }
@@ -335,8 +354,9 @@ function table(t, limit){
 }
 
 function render(){
-  renderTop(); renderHero(); renderCats();
-  $('view').innerHTML = S.view === 'home' ? renderHome() : table(S.view);
+  renderTop(); renderHero();
+  if (S.view === 'help'){ $('cats').innerHTML = ''; $('stats').innerHTML = ''; } else renderCats();
+  $('view').innerHTML = S.view === 'home' ? renderHome() : S.view === 'help' ? renderHelp() : table(S.view);
   const c = DATA.cats[S.cat];
   $('foot').innerHTML = `数据：星图${c.board} · 4 周 ${(DATA.weeks||[]).map(wk).join(' / ')} · 生成于 ${esc(DATA.generated||'')}${DATA.cost ? ` · 本次数据花费 $${(DATA.cost.pull + (DATA.cost.compare||0)).toFixed(2)}` : ''}<br>`
     + (Object.values(DATA.cats).some(x => x.board === '高潜榜') ? '星图没有服装配饰带货榜，这个类目用同周高潜榜达人反查近 7 天带货视频，挂车很少。' : '')
@@ -344,23 +364,64 @@ function render(){
     + `数据经 <a href="${REF}" target="_blank" rel="noopener">Glasser</a> 调用，来源 TikHub 抖音星图接口、1688、Amazon、TikTok Shop。开源地址：<a href="https://github.com/yhslgg-arch/douyin-xuanpin" target="_blank" rel="noopener">github.com/yhslgg-arch/douyin-xuanpin</a> · MIT`;
 }
 
+const OPTS = () => DATA.options || DEMO.options || {};
+function step(n, t, body){ return `<div class="hstep"><div class="hn">${n}</div><div><h3>${t}</h3>${body}</div></div>`; }
+function renderHelp(){
+  const ex = Object.keys(OPTS()).filter(k => !DATA.cats[k]).slice(0, 6).join('、');
+  return `<div class="sec">${ic('book')}<h2>使用说明</h2></div>
+  <div class="grid2">
+  <div class="panel hp"><h2>${ic('term')}拉这周的新数据</h2>
+    ${step(1,'准备','电脑装了 Python 3 就行（Mac 自带）。点页面最下面的 GitHub 链接下载整个仓库：<b>Code → Download ZIP</b>，解压。')}
+    ${step(2,'拿 Glasser Key',`去 <a href="${REF}" target="_blank" rel="noopener">Glasser</a> 注册，后台 Keys 页面新建一个。注册送 $1，够刷一遍 5 个类目。`)}
+    ${step(3,'生成命令','点右上角「设置」：填 Key、勾要刷新的类目，页面会算好费用、生成命令，点「复制命令」。')}
+    ${step(4,'在终端里跑','打开终端，<code>cd</code> 到解压出来的文件夹，粘贴回车。每个类目一两分钟。')}
+    ${step(5,'看结果','跑完双击文件夹里的 <code>index.html</code> 就是最新的；或者在这个网页点「导入数据」，选 <code>data/workbench.json</code>。')}
+    <pre>python3 scripts/pull.py            # 拉全部类目；只拉某几个：python3 scripts/pull.py 美妆 日化
+python3 scripts/build.py           # 生成网页
+python3 scripts/pull.py --estimate # 只算钱不花钱</pre>
+    <p class="mute">星图榜单按周出，脚本自动用最新一周、往前共 4 周。拉过的文件不会重复扣钱，<code>FRESH=1</code> 才全部重拉；中途断网直接重跑，同一天的同一个请求不会重复扣费。</p>
+  </div>
+  <div class="panel hp"><h2>${ic('products')}加一个新类目</h2>
+    ${step(1,'看有哪些能加','<code>python3 scripts/cats.py</code> 列出星图所有能加的类目和榜单，打 ✓ 的是已经在工作台里的。')}
+    ${step(2,'加进来',`<code>python3 scripts/cats.py add 母婴宠物</code>，有带货榜自动用带货榜；想换榜加 <code>--board 高潜榜</code>。还能加：${esc(ex)}…`)}
+    ${step(3,'拉数据','<code>python3 scripts/pull.py 母婴宠物 &amp;&amp; python3 scripts/build.py</code>，网页顶部就多一个类目。')}
+    ${step(4,'不要了','<code>python3 scripts/cats.py remove 服装配饰</code>，再跑一次 build.py。')}
+    <p class="mute">也可以在「设置」里的“再加一个类目”下拉框选，命令会自动带上。星图带货榜只有美妆、日化、3C 电器、食品饮料四个类目；其他电商类目用高潜榜，内容类目（美食、母婴、生活家居…）用头部必选榜的达人反查，头部达人不一定带货。</p>
+  </div>
+  <div class="panel hp"><h2>${ic('globe')}比价</h2>
+    ${step(1,'写清单','<code>data/picks.json</code>：<code>{"商品名开头几个字": ["英文短名", "1688 搜索词", "英文搜索词"]}</code>。搜索词去掉品牌和营销词，只留品类和规格。')}
+    ${step(2,'跑','<code>python3 scripts/compare.py</code>（只比某几个：后面跟英文短名），再跑 build.py。每个商品约 $0.057。')}
+    <p class="mute">1688 是同类货源中位价，不是同款；Amazon / TikTok Shop 是美国站同类商品中位价。品牌货、套装、规格对不上的，倍数没参考价值。</p>
+  </div>
+  <div class="panel hp"><h2>${ic('spark')}用 Claude Code 一句话跑</h2>
+    ${step(1,'装 Skill','把仓库里的 <code>skill/douyin-xuanpin</code> 复制到 <code>~/.claude/skills/</code>。')}
+    ${step(2,'直接说','「刷新选品台，美妆和日化」「加一个母婴宠物类目」「把每个类目卖得最好的 3 个品比一下价」。')}
+    <p class="mute">它每次花钱前先报价，你同意了才跑；比价的搜索词它自己写。Key 写在 <code>~/抖音选品台/.env</code>，不要贴进对话。</p>
+  </div>
+  </div>`;
+}
+
 /* 设置 */
 function cmd(masked){
   const cats = [...document.querySelectorAll('#setCats input:checked')].map(x => x.value);
   const top = $('top').value, k = $('key').value.trim();
   const all = cats.length === Object.keys(DATA.cats).length;
+  const add = $('addCat').value;
   const lines = [];
   if (k) lines.push(`echo 'GLASSER_API_KEY=${masked ? k.slice(0,6)+'••••••' : k}' > .env   # 只需第一次`);
-  lines.push(`${top !== '200' ? `TOP=${top} ` : ''}python3 scripts/pull.py ${all ? '' : cats.join(' ')}`.trim());
+  if (add){ lines.push(`python3 scripts/cats.py add ${add}`); cats.push(add); }
+  lines.push(`${top !== '200' ? `TOP=${top} ` : ''}python3 scripts/pull.py ${all && !add ? '' : cats.join(' ')}`.trim());
   if ($('withCmp').checked) lines.push('python3 scripts/compare.py');
   lines.push('python3 scripts/build.py');
-  const n = cats.reduce((s,c) => s + Math.min(+top, (DATA.cats[c]?.stats.authors) || 80), 0);
+  const n = cats.reduce((s,c) => s + Math.min(+top, (DATA.cats[c]?.stats.authors) || (c === add && OPTS()[c]?.[0]?.[1] === '内容类目' ? 100 : 70)), 0);
   const est = 0.001 + cats.length * 4 * 0.002 + n * 0.002 + ($('withCmp').checked ? 12 * 0.057 : 0);
   $('cost').textContent = cats.length ? `预计 $${est.toFixed(2)}：${cats.length} 个类目、约 ${n} 个达人${$('withCmp').checked ? '、12 个商品比价' : ''}。按次付费，已拉过的不重复扣` : '至少选一个类目';
   return lines.join('\n');
 }
 function openSet(){
   $('key').value = key(); $('key').type = 'password'; $('showKey').textContent = '显示';
+  const o = OPTS(), rest = Object.keys(o).filter(k => !DATA.cats[k]);
+  $('addCat').innerHTML = '<option value="">不加</option>' + ['电商类目','内容类目'].map(g => `<optgroup label="${g}">` + rest.filter(k => o[k][0][1] === g).map(k => `<option value="${esc(k)}">${esc(k)} · ${esc(o[k][0][0])}</option>`).join('') + '</optgroup>').join('');
   $('setCats').innerHTML = Object.keys(DATA.cats).map(k => `<label><input type="checkbox" value="${esc(k)}" ${k===S.cat || !LS.get('xp_key') ? 'checked' : ''}> ${esc(k)}</label>`).join('');
   $('cmd').textContent = cmd(true); $('mask').classList.add('on');
 }
