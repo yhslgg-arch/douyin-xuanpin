@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抖音选品台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8352c'/%3E%3Cpath d='M7 21l6-6 4 4 8-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f3ef;--card:#fff;--ink:#1c1b1a;--mute:#76716b;--line:#ebe7e1;--soft:#f3f0eb;
+  --red:#c8352c;--red2:#e0574a;--red-soft:#fbe9e6;--yellow:#ffd24a;--warn-bg:#fff5dc;--warn-ink:#7a5200;
+  --good:#1d8a4e;--good-soft:#e5f4eb;--shadow:0 1px 2px rgba(30,20,10,.04),0 6px 24px rgba(30,20,10,.06);
+  --hero1:#1d1919;--hero2:#b8342b;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141212;--card:#1e1b1a;--ink:#f3efea;--mute:#a39c94;--line:#2f2a27;--soft:#26221f;
+  --red:#e2574a;--red2:#f06b5d;--red-soft:#3a1f1b;--warn-bg:#352a12;--warn-ink:#f1cd7a;--good:#4cc27e;--good-soft:#16301f;
+  --shadow:0 1px 2px rgba(0,0,0,.3);--hero1:#0f0d0d;--hero2:#8a2a23}}
+:root[data-theme="dark"]{--bg:#141212;--card:#1e1b1a;--ink:#f3efea;--mute:#a39c94;--line:#2f2a27;--soft:#26221f;
+  --red:#e2574a;--red2:#f06b5d;--red-soft:#3a1f1b;--warn-bg:#352a12;--warn-ink:#f1cd7a;--good:#4cc27e;--good-soft:#16301f;
+  --shadow:0 1px 2px rgba(0,0,0,.3);--hero1:#0f0d0d;--hero2:#8a2a23}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#a9261f,#cf3d33 55%,#e2665a);color:#fff;box-shadow:0 2px 12px rgba(120,20,10,.18)}
+.top .in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.logo b{font-size:19px;letter-spacing:.5px}
+.logo span{font-size:13px;opacity:.75}
+.sep{width:1px;height:24px;background:rgba(255,255,255,.25)}
+.nav{display:flex;gap:4px;background:rgba(0,0,0,.14);padding:4px;border-radius:999px}
+.nav button{border:0;background:transparent;color:#fff;padding:6px 14px;border-radius:999px;display:flex;gap:6px;align-items:center;font-weight:600;font-size:13px;white-space:nowrap}
+.nav button.on{background:#fff;color:var(--red)}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;min-width:220px}
+.search input{border:0;background:transparent;color:#fff;outline:0;width:100%;font-size:13px}
+.search input::placeholder{color:rgba(255,255,255,.7)}
+.tbtn{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tbtn:hover{background:rgba(255,255,255,.2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block}
+
+main{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+
+/* 提示条 */
+.warn{display:flex;align-items:center;gap:12px;background:var(--warn-bg);color:var(--warn-ink);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600}
+.warn .sp{flex:1}
+.warn button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:10px;padding:6px 12px;font-weight:700;white-space:nowrap}
+
+/* 主视觉 */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:36px 40px;background:radial-gradient(120% 140% at 100% 100%,var(--hero2),var(--hero1) 60%);color:#fff;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-bottom:18px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.hero h1{font-size:40px;line-height:1.22;margin:16px 0 22px;letter-spacing:1px}
+.hero h1 em{font-style:normal;color:var(--yellow);display:block}
+.cta{display:inline-flex;gap:8px;align-items:center;border:0;background:linear-gradient(90deg,#c8352c,#e0574a);color:#fff;font-weight:800;font-size:16px;padding:14px 26px;border-radius:14px;box-shadow:0 8px 24px rgba(200,53,44,.35)}
+.hero .hint{color:rgba(255,255,255,.6);font-size:13px;margin:14px 0 18px}
+.feats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:rgba(255,255,255,.88)}
+.feats span{display:flex;gap:6px;align-items:center}
+.feats svg{color:var(--yellow)}
+.stack{position:relative;min-height:250px}
+.pc{position:absolute;width:190px;background:#fff;color:#1c1b1a;border-radius:16px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#eee;display:block}
+.pc b{display:block;font-size:13px;margin:8px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc small{display:flex;justify-content:space-between;color:#76716b;font-size:12px;margin:0 2px}
+.pc small i{font-style:normal;color:#1d8a4e;font-weight:700}
+.pc:nth-child(1){left:0;top:34px;transform:rotate(-8deg)}
+.pc:nth-child(2){left:24%;top:0;transform:rotate(3deg);z-index:2}
+.pc:nth-child(3){left:48%;top:40px;transform:rotate(10deg)}
+
+/* 类目 + 数据卡 */
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.cat{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;display:flex;gap:8px;align-items:center}
+.cat small{color:var(--mute);font-weight:600}
+.cat.on{background:var(--red);border-color:var(--red);color:#fff}
+.cat.on small{color:rgba(255,255,255,.8)}
+.stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.st b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2}
+.st span{color:var(--mute);font-size:12px}
+.st.hot b{color:var(--red)}
+
+/* 本周看点 */
+.sec{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.sec h2{font-size:19px;margin:0}
+.sec svg{color:var(--red);width:20px;height:20px}
+.sec .sp{flex:1}
+.sec .more{color:var(--mute);font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid3>*,.stats>*{min-width:0}
+.look{padding:18px 20px;cursor:pointer;transition:transform .15s}
+.look:hover{transform:translateY(-2px)}
+.look .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.look .ic{width:38px;height:38px;border-radius:10px;background:var(--red-soft);color:var(--red);display:grid;place-items:center}
+.look h3{margin:0;font-size:16px}
+.look .tag{margin-left:auto;font-size:12px;color:var(--mute)}
+.look p{margin:6px 0;font-size:13px;color:var(--mute)}
+.look p b{color:var(--ink)}
+.look .best{display:flex;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.look .best img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:var(--soft)}
+.look .best div{min-width:0}
+.look .best b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 表格 */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tools h3{margin:0 8px 0 0;font-size:16px}
+.tools label{color:var(--mute);font-size:13px;display:flex;gap:6px;align-items:center}
+.tools .sp{flex:1}
+.tools .cnt{color:var(--mute);font-size:13px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap;background:var(--soft)}
+th[data-s]{cursor:pointer}
+th[data-s]:hover{color:var(--red)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:var(--soft)}
+tr.new td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--red-soft);color:var(--red);font-weight:700;margin-left:6px;vertical-align:1px}
+.pimg{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--soft);flex:none}
+.pname{max-width:360px}
+.mute{color:var(--mute);font-size:12px}
+td a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+td a:hover{text-decoration-color:var(--red)}
+.x{font-weight:800;color:var(--good)}
+.empty{text-align:center;padding:40px;color:var(--mute)}
+
+footer{max-width:1240px;margin:0 auto;padding:0 24px 40px;color:var(--mute);font-size:12px;line-height:1.8}
+footer a{color:var(--mute)}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(20,10,8,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:60px 16px;overflow:auto}
+.mask.on{display:flex}
+.dlg{background:var(--card);color:var(--ink);border-radius:20px;width:100%;max-width:620px;padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.dlg h2{margin:0 0 4px;font-size:20px}
+.dlg .lead{color:var(--mute);font-size:13px;margin:0 0 18px}
+.fld{margin-bottom:16px}
+.fld>label{display:block;font-weight:700;margin-bottom:6px}
+.fld .row{display:flex;gap:8px}
+.fld input[type=password],.fld input[type=text],.fld select{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:14px;min-width:0}
+.fld .note{color:var(--mute);font-size:12px;margin-top:6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+pre{background:#1d1919;color:#f3efea;border-radius:12px;padding:12px 14px;font-size:12px;white-space:pre-wrap;word-break:break-all;margin:0}
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.b1{border:0;background:var(--red);color:#fff;border-radius:10px;padding:9px 18px;font-weight:700}
+.b2{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 16px;font-weight:600}
+.cost{background:var(--good-soft);color:var(--good);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:60;max-width:90vw}
+
+@media (max-width:1020px){.stats{grid-template-columns:repeat(4,1fr)}.grid3{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr}.stack{display:none}.search{display:none}}
+@media (max-width:720px){
+  .top .in{padding:10px 16px;flex-wrap:wrap;gap:10px}.logo span,.sep{display:none}
+  .nav{order:3;width:100%;overflow-x:auto}.nav button{padding:6px 10px}
+  main{padding:14px 16px 30px}footer{padding:0 16px 30px}
+  .hero{padding:24px 20px}.hero h1{font-size:28px}
+  .stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}
+  .tbtn .tx{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><div class="mk"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><b>选品台</b><span>抖音选品工作台</span></div>
+  <div class="sep"></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sp"></div>
+  <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜商品、达人、视频标题"></label>
+  <button class="tbtn" id="btnImport"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="tx">导入数据</span></button>
+  <button class="tbtn" id="btnSet"><span class="dot" id="keyDot"></span><span>设置</span></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</div></header>
+
+<main>
+  <div id="warn"></div>
+  <section id="hero"></section>
+  <div class="cats" id="cats"></div>
+  <div class="stats" id="stats"></div>
+  <section id="view"></section>
+</main>
+
+<footer id="foot"></footer>
+
+<div class="mask" id="mask"><div class="dlg">
+  <h2>设置</h2>
+  <p class="lead">数据全部来自 Glasser（按次付费）。Key 只保存在这台电脑的浏览器里，页面本身不会把它发到任何地方。</p>
+  <div class="fld">
+    <label for="key">Glasser API Key</label>
+    <div class="row"><input type="password" id="key" placeholder="gls_ 开头的那一串" autocomplete="off"><button class="b2" id="showKey">显示</button></div>
+    <div class="note">没有 Key：去 <a href="__REF__" target="_blank" rel="noopener">Glasser 注册</a>，在后台 Keys 页面新建一个。</div>
+  </div>
+  <div class="fld">
+    <label>这次刷新哪些类目</label>
+    <div class="checks" id="setCats"></div>
+  </div>
+  <div class="fld">
+    <label for="top">每个类目查前多少名达人</label>
+    <div class="row"><select id="top"><option value="20">前 20</option><option value="50">前 50</option><option value="200" selected>全部（约 50–100 个）</option></select></div>
+  </div>
+  <div class="fld">
+    <label class="checks" style="font-weight:600"><input type="checkbox" id="withCmp"> 同时跑比价（1688 / Amazon / TikTok Shop，商品清单在 data/picks.json）</label>
+  </div>
+  <div class="cost" id="cost"></div>
+  <div class="fld">
+    <label>在项目目录的终端里运行</label>
+    <pre id="cmd"></pre>
+    <div class="note">浏览器不能直接调 Glasser 的接口，所以刷新在本机跑脚本（只用 Python 自带库）。跑完后 index.html 会自动更新；也可以点顶栏「导入数据」，选 data/workbench.json。用 Claude Code 的话，装上仓库里的 Skill，说一句「刷新选品台」就行。</div>
+  </div>
+  <div class="btns">
+    <button class="b2" id="clearKey">清除 Key</button>
+    <button class="b2" id="copyCmd">复制命令</button>
+    <button class="b1" id="saveKey">保存</button>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DEMO = /*__DATA__*/null;
+const REF = '__REF__';
+const LS = {get(k){try{return localStorage.getItem(k)}catch(_){return null}}, set(k,v){try{localStorage.setItem(k,v);return true}catch(_){return false}}, del(k){try{localStorage.removeItem(k)}catch(_){}}};
+let DATA = DEMO, IMPORTED = false;
+try { const s = LS.get('xp_data'); if (s){ const d = JSON.parse(s); if (d && d.cats){ DATA = d; IMPORTED = true; } } } catch(_){}
+const S = {view:'home', cat:Object.keys(DATA.cats)[0], q:'', sort:null, desc:true, opt:false};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => n == null || n === '' ? '—' : (n >= 1e8 ? (n/1e8).toFixed(1)+'亿' : n >= 1e4 ? (n/1e4).toFixed(1)+'万' : (+n).toLocaleString());
+const pct = v => v == null || v === '' ? '—' : (v*100).toFixed(1)+'%';
+const wk = d => d.slice(4,6)+'-'+d.slice(6);
+const yen = v => v == null ? '—' : '¥'+v;
+const I = {
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  products:'<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+  videos:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  authors:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.5-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M18 14.5c2 .6 3.2 2.5 3.5 5.5"/>',
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M9 9.5c0-1.4 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2.2-3 1-3 2.3 1.3 2 3 2 3-.6 3-2"/><path d="M12 6v12"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  arrow:'<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>'
+};
+const ic = (k, cls='i') => `<svg class="${cls}" viewBox="0 0 24 24">${I[k]}</svg>`;
+const VIEWS = {home:['总览','home'], products:['带货商品','products'], videos:['热门视频','videos'], authors:['达人榜','authors']};
+const key = () => LS.get('xp_key') || '';
+
+function bestOf(c){ return c.products.find(p => p.pay > 0) || c.products[0]; }
+function allBest(){
+  return Object.values(DATA.cats).flatMap(c => c.products.filter(p => p.img && p.pay > 0)).sort((a,b) => b.pay - a.pay).slice(0,3);
+}
+
+function renderTop(){
+  $('nav').innerHTML = Object.entries(VIEWS).map(([k,[t,i]]) => `<button data-v="${k}" class="${S.view===k?'on':''}">${ic(i)}${t}</button>`).join('');
+  $('keyDot').style.display = key() ? 'none' : 'inline-block';
+  const gen = DATA.generated || '';
+  if (!key() && !IMPORTED) $('warn').innerHTML = `<div class="warn">${ic('flag')}<span>还没填 Glasser Key，下面是 ${esc(gen)} 实跑的示例数据，不是你的</span><span class="sp"></span><button data-act="set">去填 Key</button></div>`;
+  else if (!IMPORTED) $('warn').innerHTML = `<div class="warn">${ic('flag')}<span>Key 已保存。点「设置」复制刷新命令到终端跑，跑完点「导入数据」</span><span class="sp"></span><button data-act="set">打开设置</button></div>`;
+  else $('warn').innerHTML = `<div class="warn" style="background:var(--good-soft);color:var(--good)">${ic('flag')}<span>正在看你导入的数据（${esc(gen)}）</span><span class="sp"></span><button data-act="demo">换回示例数据</button></div>`;
+}
+
+function renderHero(){
+  if (S.view !== 'home'){ $('hero').innerHTML = ''; return; }
+  const n = Object.keys(DATA.cats).length, b = allBest();
+  $('hero').innerHTML = `<div class="hero"><div>
+    <span class="chip">${ic('spark')}抖音选品工作台</span>
+    <h1>${n} 个类目的带货榜<em>一个页面盯住</em></h1>
+    <button class="cta" data-v="products">看本周卖得最好的品 ${ic('arrow')}</button>
+    <div class="hint">星图带货周榜 → 上榜达人近 7 天的带货视频 → 视频挂的商品 → 1688 和海外比价</div>
+    <div class="feats"><span>${ic('trend')}星图带货周榜</span><span>${ic('videos')}近 7 天带货视频</span><span>${ic('tag')}1688 同类货源</span><span>${ic('globe')}Amazon · TikTok Shop</span><span>${ic('flag')}新上榜标红</span><span>${ic('coin')}按次付费</span></div>
+  </div><div class="stack">${b.map(p => `<div class="pc"><img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>${esc(p.name)}</b><small><span>${yen(p.price)}</span><i>7 天 ¥${fmt(Math.round(p.pay))}</i></small></div>`).join('')}</div></div>`;
+}
+
+function renderCats(){
+  $('cats').innerHTML = Object.entries(DATA.cats).map(([k,c]) => `<button class="cat ${k===S.cat?'on':''}" data-c="${esc(k)}">${esc(k)}<small>${c.board}</small></button>`).join('');
+  const st = DATA.cats[S.cat].stats;
+  $('stats').innerHTML = [['上榜达人', st.authors], ['前 20 新面孔', st.new_in_top20+' / 20', 'hot'], ['和上周重合', st.overlap_prev+' / '+st.prev_authors],
+    ['近 7 天带货视频', st.videos], ['挂车视频', st.videos_with_prod], ['带货商品', st.products], ['近 7 天成交额', '¥'+fmt(st.pay_total)]]
+    .map(([t,v,h]) => `<div class="st ${h||''}"><b>${v}</b><span>${t}</span></div>`).join('');
+}
+
+function renderHome(){
+  const looks = Object.entries(DATA.cats).map(([k,c]) => {
+    const st = c.stats, p = bestOf(c), v = c.videos[0];
+    return `<div class="panel look" data-c="${esc(k)}" data-v="products"><div class="hd"><div class="ic">${ic('trend')}</div><h3>${esc(k)}</h3><span class="tag">星图${c.board}</span></div>
+      <p>前 20 里 <b>${st.new_in_top20}</b> 个新面孔，和上周重合 <b>${st.overlap_prev} / ${st.prev_authors}</b></p>
+      <p>近 7 天 <b>${st.videos}</b> 条带货视频，<b>${st.videos_with_prod}</b> 条挂车，成交 <b>¥${fmt(st.pay_total)}</b></p>
+      ${v ? `<p>播放最高：<b>${fmt(v.play)}</b> · ${esc((v.title||'').slice(0,18))}…</p>` : ''}
+      ${p ? `<div class="best"><img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><div><b>${esc(p.name)}</b><span class="mute">${yen(p.price)} · 7 天成交 ${p.pay ? '¥'+fmt(Math.round(p.pay)) : '—'}${p.p1688 != null ? ' · 1688 ¥'+p.p1688 : ''}</span></div></div>` : '<p>这周没有挂车商品</p>'}
+    </div>`;}).join('');
+  return `<div class="sec">${ic('spark')}<h2>本周看点</h2><span class="sp"></span><span class="more">点一个类目，直接看它的带货商品</span></div><div class="grid3">${looks}</div>
+    <div class="sec">${ic('products')}<h2>${esc(S.cat)} · 带货商品</h2><span class="sp"></span><a class="more" href="#" data-v="products">看全部</a></div>${table('products', 8)}`;
+}
+
+function cols(t){
+  if (t === 'products') return [['商品',null],['抖音售价',p=>p.price],['近 7 天成交额',p=>p.pay],['带货视频',p=>p.videos],['视频播放',p=>p.play],
+    ['1688 同类价',p=>p.p1688],['Amazon',p=>p.amazon_usd],['TikTok Shop',p=>p.tts_usd],['Amazon ÷ 1688',p=>p.amz_x]];
+  if (t === 'videos') return [['视频',null],['达人',null],['播放',v=>v.play],['点赞',v=>v.like],['评论',v=>v.comment],['完播率',v=>v.finish],['成交额',v=>v.pay],['挂的商品',null]];
+  return [['名次',a=>a.rank],['达人',null],['粉丝',a=>a.fans],['成交额区间',null],['千次播放成交额',null],['下单率',a=>a.order_rate],['近 4 周在榜',a=>a.weeks_on],['上周名次',a=>a.old_rank]];
+}
+function rows(t){
+  const c = DATA.cats[S.cat], q = S.q.trim().toLowerCase();
+  let r = c[t] || [];
+  if (q) r = r.filter(x => JSON.stringify(x).toLowerCase().includes(q));
+  if (S.opt && t === 'products') r = r.filter(p => p.checked);
+  if (S.opt && t === 'videos') r = r.filter(v => v.prods.length);
+  if (S.opt && t === 'authors') r = r.filter(a => a.new);
+  if (S.sort != null && S.view === t){ const f = cols(t)[S.sort][1]; r = [...r].sort((a,b) => ((f(b) ?? -1) - (f(a) ?? -1)) * (S.desc ? 1 : -1)); }
+  return r;
+}
+function cell(t, i, x){
+  if (t === 'products'){
+    const usd = (v,u) => v == null ? '—' : u ? `<a href="${esc(u)}" target="_blank" rel="noopener">$${v}</a>` : '$'+v;
+    return [`<div style="display:flex;gap:10px;align-items:center"><img class="pimg" loading="lazy" referrerpolicy="no-referrer" src="${esc(x.img)}" alt=""><div class="pname">${esc(x.name)}<div class="mute">${esc(x.cat||'')} · ${esc((x.authors||[]).join('、'))}</div></div></div>`,
+      yen(x.price), x.pay ? '¥'+fmt(Math.round(x.pay)) : (x.pay_range || '—'), x.videos, fmt(x.play),
+      x.p1688 != null ? (x.u1688 ? `<a href="${esc(x.u1688)}" target="_blank" rel="noopener">¥${x.p1688}</a>` : '¥'+x.p1688) : '—',
+      usd(x.amazon_usd, x.u_amazon), usd(x.tts_usd, x.u_tts), x.amz_x != null ? `<span class="x">${x.amz_x} 倍</span>` : '—'][i];
+  }
+  if (t === 'videos') return [`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc((x.title||'').slice(0,40)) || '（无标题）'}</a>`, esc(x.author), fmt(x.play), fmt(x.like), fmt(x.comment),
+    pct(x.finish), x.pay ? '¥'+fmt(Math.round(x.pay)) : '—', x.prods.length ? esc(x.prods[0].slice(0,26)) + (x.prods.length>1 ? ` 等 ${x.prods.length} 个` : '') : '<span class="mute">未挂车</span>'][i];
+  return [x.rank, `${esc(x.name)}${x.new ? '<span class="badge">新上榜</span>' : ''}<div class="mute">${esc(x.tag||'')}</div>`, fmt(x.fans), esc(x.gmv||'—'), esc(x.gpm||'—'), pct(x.order_rate), x.weeks_on+' / 4', x.old_rank || '—'][i];
+}
+function table(t, limit){
+  const cs = cols(t); let r = rows(t); const total = r.length; if (limit) r = r.slice(0, limit);
+  const optText = {products:'只看已比价', videos:'只看挂车视频', authors:'只看新上榜'}[t];
+  const tools = limit ? '' : `<div class="tools"><h3>${esc(S.cat)} · ${VIEWS[t][0]}</h3><label><input type="checkbox" id="opt" ${S.opt?'checked':''}> ${optText}</label><span class="sp"></span><span class="cnt">${total} 条 · 点表头排序</span></div>`;
+  return `<div class="panel">${tools}<div class="tw"><table><thead><tr>${cs.map(([h,f],i) => `<th ${f && !limit ? `data-s="${i}"` : ''}>${h}${S.sort===i && S.view===t ? (S.desc?' ↓':' ↑') : ''}</th>`).join('')}</tr></thead><tbody>${
+    r.length ? r.map(x => `<tr class="${x.new?'new':''}">${cs.map((c,i) => `<td class="${c[1] && i ? 'n' : ''}">${cell(t,i,x)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cs.length}" class="empty">没有符合条件的数据</td></tr>`
+  }</tbody></table></div></div>`;
+}
+
+function render(){
+  renderTop(); renderHero(); renderCats();
+  $('view').innerHTML = S.view === 'home' ? renderHome() : table(S.view);
+  const c = DATA.cats[S.cat];
+  $('foot').innerHTML = `数据：星图${c.board} · 4 周 ${(DATA.weeks||[]).map(wk).join(' / ')} · 生成于 ${esc(DATA.generated||'')}${DATA.cost ? ` · 本次数据花费 $${(DATA.cost.pull + (DATA.cost.compare||0)).toFixed(2)}` : ''}<br>`
+    + (Object.values(DATA.cats).some(x => x.board === '高潜榜') ? '星图没有服装配饰带货榜，这个类目用同周高潜榜达人反查近 7 天带货视频，挂车很少。' : '')
+    + '1688 是关键词搜到的同类货源中位价，不是同款；Amazon / TikTok Shop 是美国站同类商品中位价；倍数按 1 美元 = 7.2 元估算。成交额只算挂了一个商品的视频。<br>'
+    + `数据经 <a href="${REF}" target="_blank" rel="noopener">Glasser</a> 调用，来源 TikHub 抖音星图接口、1688、Amazon、TikTok Shop。开源地址：<a href="https://github.com/yhslgg-arch/douyin-xuanpin" target="_blank" rel="noopener">github.com/yhslgg-arch/douyin-xuanpin</a> · MIT`;
+}
+
+/* 设置 */
+function cmd(masked){
+  const cats = [...document.querySelectorAll('#setCats input:checked')].map(x => x.value);
+  const top = $('top').value, k = $('key').value.trim();
+  const all = cats.length === Object.keys(DATA.cats).length;
+  const lines = [];
+  if (k) lines.push(`echo 'GLASSER_API_KEY=${masked ? k.slice(0,6)+'••••••' : k}' > .env   # 只需第一次`);
+  lines.push(`${top !== '200' ? `TOP=${top} ` : ''}python3 scripts/pull.py ${all ? '' : cats.join(' ')}`.trim());
+  if ($('withCmp').checked) lines.push('python3 scripts/compare.py');
+  lines.push('python3 scripts/build.py');
+  const n = cats.reduce((s,c) => s + Math.min(+top, (DATA.cats[c]?.stats.authors) || 80), 0);
+  const est = 0.001 + cats.length * 4 * 0.002 + n * 0.002 + ($('withCmp').checked ? 12 * 0.057 : 0);
+  $('cost').textContent = cats.length ? `预计 $${est.toFixed(2)}：${cats.length} 个类目、约 ${n} 个达人${$('withCmp').checked ? '、12 个商品比价' : ''}。按次付费，已拉过的不重复扣` : '至少选一个类目';
+  return lines.join('\n');
+}
+function openSet(){
+  $('key').value = key(); $('key').type = 'password'; $('showKey').textContent = '显示';
+  $('setCats').innerHTML = Object.keys(DATA.cats).map(k => `<label><input type="checkbox" value="${esc(k)}" ${k===S.cat || !LS.get('xp_key') ? 'checked' : ''}> ${esc(k)}</label>`).join('');
+  $('cmd').textContent = cmd(true); $('mask').classList.add('on');
+}
+function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3200); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-v],[data-c],[data-s],[data-act]');
+  if (!t) return;
+  if (t.tagName === 'A') e.preventDefault();
+  if (t.dataset.act === 'set') return openSet();
+  if (t.dataset.act === 'demo'){ LS.del('xp_data'); DATA = DEMO; IMPORTED = false; S.cat = Object.keys(DATA.cats)[0]; render(); return toast('已换回示例数据'); }
+  if (t.dataset.c){ S.cat = t.dataset.c; S.sort = null; }
+  if (t.dataset.v){ S.view = t.dataset.v; S.sort = null; S.opt = false; window.scrollTo({top:0}); }
+  if (t.dataset.s !== undefined){ const i = +t.dataset.s; S.desc = S.sort === i ? !S.desc : true; S.sort = i; }
+  render();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'opt'){ S.opt = e.target.checked; render(); }
+  if (e.target.closest('#mask')) $('cmd').textContent = cmd(true);
+});
+$('q').addEventListener('input', e => { S.q = e.target.value; if (S.view === 'home' && S.q) S.view = 'products'; render(); });
+$('btnSet').onclick = openSet;
+$('mask').addEventListener('click', e => { if (e.target.id === 'mask') $('mask').classList.remove('on'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('mask').classList.remove('on'); });
+$('key').addEventListener('input', () => $('cmd').textContent = cmd(true));
+$('showKey').onclick = () => { const k = $('key'); k.type = k.type === 'password' ? 'text' : 'password'; $('showKey').textContent = k.type === 'password' ? '显示' : '隐藏'; };
+$('saveKey').onclick = () => { const k = $('key').value.trim(); if (k) LS.set('xp_key', k); else LS.del('xp_key'); $('mask').classList.remove('on'); render(); toast(k ? 'Key 已保存在这台电脑的浏览器里' : '已清除 Key'); };
+$('clearKey').onclick = () => { $('key').value = ''; LS.del('xp_key'); $('cmd').textContent = cmd(true); render(); toast('已清除 Key'); };
+$('copyCmd').onclick = async () => { const c = cmd(false); try { await navigator.clipboard.writeText(c); toast('命令已复制（含你的 Key），到项目目录的终端里粘贴运行'); } catch(_) { toast('复制失败，请手动选中上面的命令'); } };
+$('btnImport').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !d.cats || !Object.keys(d.cats).length) throw 0;
+    DATA = d; IMPORTED = true; S.cat = Object.keys(d.cats)[0]; S.view = 'home';
+    toast(LS.set('xp_data', JSON.stringify(d)) ? '已导入，下次打开还在' : '已导入（浏览器存不下，刷新页面会回到示例数据）');
+    render();
+  } catch(_) { toast('这个文件不是选品台的数据，请选 data/workbench.json'); }
+  e.target.value = '';
+};
+(function(){ const h = new URLSearchParams(location.hash.slice(1));
+  if (VIEWS[h.get('v')]) S.view = h.get('v');
+  if (h.get('c') && DATA.cats[h.get('c')]) S.cat = h.get('c');
+  if (h.get('sort') != null){ S.sort = +h.get('sort'); S.desc = true; }
+  render(); if (h.has('set')) openSet(); })();
+</script>
+</body>
+</html>
